@@ -34,23 +34,29 @@ Informatics, Masaryk University, in collaboration with BBMRI.cz.
 
 - Java 25
 - Maven 3.9+
-- Docker (Testcontainers starts PostgreSQL for tests and local runs)
+- Docker (Compose runs PostgreSQL for development, Testcontainers for tests)
 - Node.js 24 (see `.nvmrc`)
 
 ### Backend
 
 ```sh
+docker compose up -d                              # PostgreSQL for the dev profile (localhost:5433)
 cd backend
-mvn verify                 # build and run the tests
-mvn spring-boot:test-run   # run the app locally with a throwaway PostgreSQL
-mvn fmt:format             # format Java code
+mvn spring-boot:run -Dspring-boot.run.profiles=dev  # run against it, data is kept
+mvn verify                                        # build and run the tests
+mvn fmt:format                                    # format Java code
 ```
+
+The `dev` profile (`backend/src/main/resources/application-dev.yml`) seeds an
+example biobank (`bbmri-eric:ID:CZ_MMCI`) into the database on first start.
+In IntelliJ IDEA, run **Portal (dev)** from `.run/` to start the backend and
+the frontend together (start `docker compose up -d` first).
 
 ### Frontend
 
 ```sh
 cd frontend
-cp .env.example .env.local   # then set the backend API address
+cp .env.example .env.local   # dev server proxies /api to localhost:8080
 npm install
 npm run dev                  # dev server on http://localhost:5173
 npm test                     # unit tests (Vitest)
@@ -58,6 +64,11 @@ npm run lint                 # ESLint + Oxlint
 npm run format               # Prettier
 npm run build                # type-check and production build
 ```
+
+### Configuration
+
+Each instance serves one biobank, configured through `PORTAL_*` properties.
+See [docs/configuration.md](docs/configuration.md) for all of them.
 
 ### Deployment
 
