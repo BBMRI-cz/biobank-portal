@@ -14,6 +14,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
   --color-border: var(--border);
   --color-ring: var(--ring);
   --radius-sm: calc(var(--radius) - 4px);
@@ -35,6 +36,7 @@
   --accent: oklch(0.95 0.02 258);
   --accent-foreground: oklch(0.3 0.09 258);
   --destructive: oklch(0.577 0.245 27);
+  --warning: oklch(0.67 0.16 65);
   --border: oklch(0.922 0.006 265);
   --ring: oklch(0.55 0.13 258);
 }
@@ -51,6 +53,7 @@
   --accent: oklch(0.3 0.05 258);
   --accent-foreground: oklch(0.95 0.02 258);
   --destructive: oklch(0.7 0.19 22);
+  --warning: oklch(0.8 0.15 75);
   --border: oklch(1 0 0 / 12%);
   --ring: oklch(0.6 0.1 258);
 }
