@@ -7,23 +7,22 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import java.net.URI;
 import java.time.Duration;
+import java.util.Optional;
 
 public record Settings(
     @NotBlank String biobankName,
     @NotBlank @Pattern(regexp = DIRECTORY_ID_PATTERN, message = DIRECTORY_ID_MESSAGE)
         String biobankDirectoryId,
-    @NotBlank @Pattern(regexp = HTTP_URL_PATTERN, message = HTTP_URL_MESSAGE) String directoryUrl,
+    @NotBlank @HttpUrl String directoryUrl,
     @NotNull @Min(1) @Max(300) Integer directoryTimeoutSeconds,
     @NotNull Boolean directoryVerifyBiobank,
-    @NotBlank @Pattern(regexp = HTTP_URL_PATTERN, message = HTTP_URL_MESSAGE) String oidcAuthority,
+    @NotBlank @HttpUrl String oidcAuthority,
     @NotBlank String oidcClientId,
     @NotBlank String oidcScope) {
 
   public static final String DIRECTORY_ID_PATTERN = "^bbmri-eric:ID:CZ_[A-Za-z0-9_]+$";
   public static final String DIRECTORY_ID_MESSAGE =
       "must look like bbmri-eric:ID:CZ_<local id>, e.g. bbmri-eric:ID:CZ_MMCI";
-  static final String HTTP_URL_PATTERN = "^https?://\\S+$";
-  static final String HTTP_URL_MESSAGE = "must be an http:// or https:// URL";
 
   static Settings defaults(SettingProperties properties) {
     SettingProperties.Biobank biobank = properties.biobank();
@@ -40,8 +39,8 @@ public record Settings(
         oidc.scope());
   }
 
-  public URI directoryUri() {
-    return URI.create(directoryUrl);
+  public Optional<URI> directoryUri() {
+    return HttpUrlValidator.parse(directoryUrl);
   }
 
   public Duration directoryTimeout() {

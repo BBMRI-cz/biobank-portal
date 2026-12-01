@@ -13,6 +13,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import eu.bbmri_eric.portal.config.SecurityConfig;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -112,6 +114,26 @@ class SettingControllerTest {
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.errors.biobankDirectoryId").exists())
         .andExpect(jsonPath("$.errors.biobankName").exists());
+
+    verifyNoInteractions(service);
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {"https://[", "https:///graphql", "ftp://directory.example.org", "directory"})
+  void rejectsUnparsableUrls(String url) throws Exception {
+    mvc.perform(
+            put("/api/settings")
+                .with(user("biobanker"))
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    VALID_BODY
+                        .replace("https://directory.example.org/graphql", url)
+                        .replace("https://login.example.org", url)))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.errors.directoryUrl").exists())
+        .andExpect(jsonPath("$.errors.oidcAuthority").exists());
 
     verifyNoInteractions(service);
   }

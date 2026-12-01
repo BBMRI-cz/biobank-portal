@@ -12,8 +12,9 @@ from its configuration property. Once a setting is stored, the database value
 wins and the property is ignored; change it on the Settings page instead.
 
 The backend refuses to start if a required setting is missing in both the
-database and the configuration. A malformed `portal.biobank.directory-id` also
-stops the startup.
+database and the configuration. A malformed `portal.biobank.directory-id`,
+`portal.directory.url` or `portal.oidc.authority` also stops the startup. Both
+URLs must be absolute `http://` or `https://` URLs with a host.
 
 Properties can be set in any way Spring Boot supports. In Kubernetes, use
 environment variables: upper-case the property name and replace `.` and `-`

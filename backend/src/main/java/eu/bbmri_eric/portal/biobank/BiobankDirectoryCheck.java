@@ -3,6 +3,8 @@ package eu.bbmri_eric.portal.biobank;
 import eu.bbmri_eric.portal.setting.SettingService;
 import eu.bbmri_eric.portal.setting.Settings;
 import eu.bbmri_eric.portal.setting.SettingsUpdatedEvent;
+import java.net.URI;
+import java.util.Optional;
 import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -48,9 +50,17 @@ public class BiobankDirectoryCheck implements ApplicationRunner {
       log.info("Skipping the Directory check for biobank {}", id);
       return status;
     }
+    Optional<URI> directory = current.directoryUri();
+    if (directory.isEmpty()) {
+      log.warn(
+          "Could not verify biobank {}: the Directory URL {} is not a valid http(s) URL",
+          id,
+          current.directoryUrl());
+      return status;
+    }
     try {
       status =
-          client.biobankExists(current.directoryUri(), current.directoryTimeout(), id)
+          client.biobankExists(directory.get(), current.directoryTimeout(), id)
               ? DirectoryStatus.FOUND
               : DirectoryStatus.NOT_FOUND;
     } catch (RestClientException e) {

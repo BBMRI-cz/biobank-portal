@@ -21,10 +21,12 @@ public record SettingProperties(
           String directoryId) {}
 
   public record Directory(
-      @DefaultValue("https://directory.bbmri-eric.eu/ERIC/directory/graphql") URI url,
+      @DefaultValue("https://directory.bbmri-eric.eu/ERIC/directory/graphql") @HttpUrl URI url,
       @DefaultValue("true") boolean verifyBiobank,
       @DefaultValue("10s") Duration timeout) {}
 
   public record Oidc(
-      String authority, String clientId, @DefaultValue("openid profile email") String scope) {}
+      @HttpUrl String authority,
+      String clientId,
+      @DefaultValue("openid profile email") String scope) {}
 }

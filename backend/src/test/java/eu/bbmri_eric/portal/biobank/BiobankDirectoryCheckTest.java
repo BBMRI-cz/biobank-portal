@@ -70,6 +70,27 @@ class BiobankDirectoryCheckTest {
   }
 
   @Test
+  void staysUnverifiedWhenTheStoredUrlIsInvalid() {
+    when(settings.get())
+        .thenReturn(
+            new Settings(
+                "Test Biobank",
+                ID,
+                "https://[",
+                1,
+                true,
+                "https://login.example.org",
+                "portal",
+                "openid"));
+    BiobankDirectoryCheck check = new BiobankDirectoryCheck(settings, client);
+
+    check.run(null);
+
+    verifyNoInteractions(client);
+    assertThat(check.status()).isEqualTo(DirectoryStatus.UNVERIFIED);
+  }
+
+  @Test
   void skipsCheckWhenDisabled() {
     BiobankDirectoryCheck check = check(false);
 
