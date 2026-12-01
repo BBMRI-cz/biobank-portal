@@ -3,6 +3,11 @@ import { z } from 'zod'
 const nonEmpty = z.string().trim().min(1, 'must be a non-empty string')
 
 export const runtimeConfigSchema = z.object({
+  biobank: z.object({
+    name: nonEmpty,
+    directoryId: nonEmpty,
+    directoryStatus: z.enum(['FOUND', 'NOT_FOUND', 'UNVERIFIED']),
+  }),
   oidc: z.object({
     authority: nonEmpty,
     clientId: nonEmpty,

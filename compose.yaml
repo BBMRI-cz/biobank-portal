@@ -1,0 +1,23 @@
+name: biobank-portal
+services:
+  portal-db:
+    image: postgres:18
+    container_name: biobank-portal-db
+    restart: unless-stopped
+    shm_size: 256mb
+    environment:
+      POSTGRES_DB: biobank_portal
+      POSTGRES_USER: portal
+      POSTGRES_PASSWORD: portal
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - portal-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portal -d biobank_portal"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+volumes:
+  portal-db-data:
+    driver: local

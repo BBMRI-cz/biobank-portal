@@ -1,9 +1,12 @@
-import { House } from 'lucide-react'
+import { House, Settings } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 
 import { cn } from '@/lib/utils'
 
-const navItems = [{ to: '/', label: 'Home', icon: House }]
+const navItems = [
+  { to: '/', label: 'Home', icon: House },
+  { to: '/settings', label: 'Settings', icon: Settings },
+]
 
 export function RootLayout() {
   return (

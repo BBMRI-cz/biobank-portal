@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/biobank_portal
+    username: portal
+    password: portal
+  jpa:
+    open-in-view: false
+
+portal:
+  biobank:
+    name: Bank of Biological Material, Masaryk Memorial Cancer Institute
+    directory-id: bbmri-eric:ID:CZ_MMCI
+  oidc:
+    authority: https://login.bbmri-eric.eu
+    client-id: biobank-portal-local
+
+logging:
+  level:
+    eu.bbmri_eric.portal: debug
