@@ -8,11 +8,21 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CircleCheck, LoaderCircle, TriangleAlert } from 'lucide-react'
 
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Checkbox,
+  Content,
+  ContentHeading,
+  Input,
+  Label,
+} from '@e-infra/design-system'
 import { useConfig } from '@/config/configContext'
 import type { RuntimeConfig } from '@/config/runtimeConfig'
 import {
@@ -53,28 +63,30 @@ export function SettingsPage({ apiBaseUrl }: { apiBaseUrl: string }) {
   })
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
-        <p className="text-sm text-muted-foreground">
-          Configuration of this portal instance. Changes take effect immediately.
-        </p>
+    <Content>
+      <div className="flex max-w-3xl flex-col gap-6">
+        <div className="flex flex-col gap-1">
+          <ContentHeading className="mb-0">Settings</ContentHeading>
+          <p className="text-sm text-text-muted">
+            Configuration of this portal instance. Changes take effect immediately.
+          </p>
+        </div>
+        {query.isPending && (
+          <output className="flex items-center gap-2 text-text-muted">
+            <LoaderCircle className="size-5 animate-spin" aria-hidden />
+            Loading settings…
+          </output>
+        )}
+        {query.isError && (
+          <Alert variant="warning">
+            <TriangleAlert aria-hidden />
+            <AlertTitle>Settings could not be loaded</AlertTitle>
+            <AlertDescription>{query.error.message}</AlertDescription>
+          </Alert>
+        )}
+        {query.isSuccess && <SettingsForm apiBaseUrl={apiBaseUrl} saved={query.data} />}
       </div>
-      {query.isPending && (
-        <output className="flex items-center gap-2 text-muted-foreground">
-          <LoaderCircle className="size-5 animate-spin" aria-hidden />
-          Loading settings…
-        </output>
-      )}
-      {query.isError && (
-        <Alert variant="warning">
-          <TriangleAlert aria-hidden />
-          <AlertTitle>Settings could not be loaded</AlertTitle>
-          <AlertDescription>{query.error.message}</AlertDescription>
-        </Alert>
-      )}
-      {query.isSuccess && <SettingsForm apiBaseUrl={apiBaseUrl} saved={query.data} />}
-    </div>
+    </Content>
   )
 }
 
@@ -98,13 +110,14 @@ function SettingsForm({ apiBaseUrl, saved }: { apiBaseUrl: string; saved: Settin
     },
   })
 
+  function set(field: SettingsField, value: string | boolean) {
+    setValues((current) => ({ ...current, [field]: value }))
+    setErrors((current) => ({ ...current, [field]: undefined }))
+    mutation.reset()
+  }
+
   function update(field: SettingsField) {
-    return (event: ChangeEvent<HTMLInputElement>) => {
-      const value = event.target.type === 'checkbox' ? event.target.checked : event.target.value
-      setValues((current) => ({ ...current, [field]: value }))
-      setErrors((current) => ({ ...current, [field]: undefined }))
-      mutation.reset()
-    }
+    return (event: ChangeEvent<HTMLInputElement>) => set(field, event.target.value)
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -189,18 +202,17 @@ function SettingsForm({ apiBaseUrl, saved }: { apiBaseUrl: string; saved: Settin
             className="w-32"
           />
           <div className="flex items-start gap-3">
-            <input
+            <Checkbox
               id="directoryVerifyBiobank"
               name="directoryVerifyBiobank"
-              type="checkbox"
               checked={values.directoryVerifyBiobank}
-              onChange={update('directoryVerifyBiobank')}
+              onCheckedChange={(checked) => set('directoryVerifyBiobank', checked === true)}
               aria-describedby="directoryVerifyBiobank-hint"
-              className="mt-0.5 size-4 accent-primary"
+              className="mt-0.5"
             />
             <div className="flex flex-col gap-1">
               <Label htmlFor="directoryVerifyBiobank">Check the biobank in the Directory</Label>
-              <p id="directoryVerifyBiobank-hint" className="text-sm text-muted-foreground">
+              <p id="directoryVerifyBiobank-hint" className="text-sm text-text-muted">
                 Runs at startup and after every save. Turn off when the Directory is unreachable.
               </p>
             </div>
@@ -213,7 +225,7 @@ function SettingsForm({ apiBaseUrl, saved }: { apiBaseUrl: string; saved: Settin
           <CardTitle>Sign-in (OIDC)</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-text-muted">
             Wrong values here stop everyone from signing in, including you. See the configuration
             docs for how to reset them.
           </p>
@@ -256,10 +268,10 @@ function SettingsForm({ apiBaseUrl, saved }: { apiBaseUrl: string; saved: Settin
         <Button variant="outline" disabled={mutation.isPending} onClick={resetForm}>
           Reset
         </Button>
-        <output className="flex items-center gap-2 text-sm text-muted-foreground">
+        <output className="flex items-center gap-2 text-sm text-text-muted">
           {mutation.isSuccess && (
             <>
-              <CircleCheck className="size-4 text-primary" aria-hidden />
+              <CircleCheck className="size-4 text-success-700" aria-hidden />
               Settings saved.
             </>
           )}
@@ -289,12 +301,12 @@ function TextField({ id, label, hint, error, ...props }: TextFieldProps) {
         {...props}
       />
       {hint && (
-        <p id={`${id}-hint`} className="text-sm text-muted-foreground">
+        <p id={`${id}-hint`} className="text-sm text-text-muted">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="text-sm text-destructive">
+        <p id={`${id}-error`} className="text-sm text-error-700">
           {error}
         </p>
       )}

@@ -1,7 +1,7 @@
 import type { PropsWithChildren } from 'react'
+import { Button } from '@e-infra/design-system'
 import { LoaderCircle, TriangleAlert } from 'lucide-react'
 
-import { Button } from '@/components/ui/button'
 import { ConfigContext } from './configContext'
 import { useRuntimeConfigQuery } from './useRuntimeConfigQuery'
 
@@ -14,7 +14,7 @@ export function ConfigProvider({ apiBaseUrl, children }: ConfigProviderProps) {
 
   if (query.isPending) {
     return (
-      <output className="grid min-h-svh place-items-center text-muted-foreground">
+      <output className="grid min-h-svh place-items-center text-text-muted">
         <span className="flex items-center gap-2">
           <LoaderCircle className="size-5 animate-spin" aria-hidden />
           Loading configuration…
@@ -27,9 +27,9 @@ export function ConfigProvider({ apiBaseUrl, children }: ConfigProviderProps) {
     return (
       <div role="alert" className="grid min-h-svh place-items-center p-6">
         <div className="flex max-w-md flex-col items-center gap-4 text-center">
-          <TriangleAlert className="size-8 text-destructive" aria-hidden />
+          <TriangleAlert className="size-8 text-error-700" aria-hidden />
           <h1 className="text-lg font-semibold">The application could not start</h1>
-          <p className="text-sm text-muted-foreground">{query.error.message}</p>
+          <p className="text-sm text-text-muted">{query.error.message}</p>
           <Button variant="outline" disabled={query.isFetching} onClick={() => query.refetch()}>
             Try again
           </Button>
