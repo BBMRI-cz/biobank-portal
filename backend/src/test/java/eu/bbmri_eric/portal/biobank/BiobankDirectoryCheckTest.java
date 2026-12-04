@@ -9,7 +9,10 @@ import eu.bbmri_eric.portal.setting.SettingService;
 import eu.bbmri_eric.portal.setting.Settings;
 import eu.bbmri_eric.portal.setting.SettingsUpdatedEvent;
 import java.net.URI;
+import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.client.ResourceAccessException;
 
@@ -19,6 +22,8 @@ class BiobankDirectoryCheckTest {
   private static final String URL = "https://directory.example.org/graphql";
   private static final URI DIRECTORY = URI.create(URL);
   private static final Duration TIMEOUT = Duration.ofSeconds(1);
+  private static final Instant NOW = Instant.parse("2026-03-14T08:15:00Z");
+  private static final Clock CLOCK = Clock.fixed(NOW, ZoneOffset.UTC);
 
   private final SettingService settings = mock(SettingService.class);
   private final DirectoryClient client = mock(DirectoryClient.class);
@@ -30,12 +35,34 @@ class BiobankDirectoryCheckTest {
 
   private BiobankDirectoryCheck check(boolean verify) {
     when(settings.get()).thenReturn(settings(ID, verify));
-    return new BiobankDirectoryCheck(settings, client);
+    return new BiobankDirectoryCheck(settings, client, CLOCK);
   }
 
   @Test
   void isUnverifiedBeforeTheCheckRuns() {
-    assertThat(check(true).status()).isEqualTo(DirectoryStatus.UNVERIFIED);
+    assertThat(check(true).result())
+        .isEqualTo(new DirectoryCheckResult(DirectoryStatus.UNVERIFIED, null));
+  }
+
+  @Test
+  void recordsWhenTheCheckRan() {
+    when(client.biobankExists(DIRECTORY, TIMEOUT, ID)).thenReturn(true);
+    BiobankDirectoryCheck check = check(true);
+
+    check.run(null);
+
+    assertThat(check.result()).isEqualTo(new DirectoryCheckResult(DirectoryStatus.FOUND, NOW));
+  }
+
+  @Test
+  void recordsWhenAFailedCheckRan() {
+    when(client.biobankExists(DIRECTORY, TIMEOUT, ID))
+        .thenThrow(new ResourceAccessException("timeout"));
+    BiobankDirectoryCheck check = check(true);
+
+    check.run(null);
+
+    assertThat(check.result()).isEqualTo(new DirectoryCheckResult(DirectoryStatus.UNVERIFIED, NOW));
   }
 
   @Test
@@ -97,7 +124,8 @@ class BiobankDirectoryCheckTest {
     check.run(null);
 
     verifyNoInteractions(client);
-    assertThat(check.status()).isEqualTo(DirectoryStatus.UNVERIFIED);
+    assertThat(check.result())
+        .isEqualTo(new DirectoryCheckResult(DirectoryStatus.UNVERIFIED, null));
   }
 
   @Test
