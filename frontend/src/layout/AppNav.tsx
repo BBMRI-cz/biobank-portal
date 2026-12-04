@@ -1,13 +1,5 @@
 import { Badge, CollapsibleGroup, NavItem } from '@e-infra/design-system'
-import {
-  Boxes,
-  Database,
-  LayoutDashboard,
-  Server,
-  Settings,
-  Sparkles,
-  type LucideIcon,
-} from 'lucide-react'
+import { LayoutDashboard, Settings, type LucideIcon } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router'
 
 import { isAdmin, useCurrentUser } from '@/auth/currentUser'
@@ -19,13 +11,7 @@ type NavEntry = {
   badge?: string
 }
 
-const mainEntries: NavEntry[] = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/collections', label: 'Collections', icon: Boxes },
-  { to: '/datasets', label: 'Datasets', icon: Database },
-  { to: '/services', label: 'Services', icon: Server },
-  { to: '/assistant', label: 'AI assistant', icon: Sparkles, badge: 'Preview' },
-]
+const mainEntries: NavEntry[] = [{ to: '/', label: 'Dashboard', icon: LayoutDashboard }]
 
 const adminEntries: NavEntry[] = [
   { to: '/admin/settings', label: 'Settings', icon: Settings, badge: 'Admin only' },

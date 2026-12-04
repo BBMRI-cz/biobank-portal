@@ -16,7 +16,7 @@ function directoryHint({ status, checkedAt }: DirectoryStatus, directoryId: stri
       return `No biobank with ID ${directoryId} exists in the BBMRI-ERIC Directory.`
     case 'UNVERIFIED':
       return checkedAt
-        ? 'The BBMRI-ERIC Directory could not be reached.'
+        ? 'The biobank could not be verified in the BBMRI-ERIC Directory.'
         : 'Not checked yet, or the Directory check is turned off.'
   }
 }

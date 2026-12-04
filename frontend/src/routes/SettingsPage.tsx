@@ -265,7 +265,7 @@ function SettingsForm({ apiBaseUrl, saved }: { apiBaseUrl: string; saved: Settin
           {mutation.isPending && <LoaderCircle className="animate-spin" aria-hidden />}
           {mutation.isPending ? 'Saving…' : 'Save settings'}
         </Button>
-        <Button variant="outline" disabled={mutation.isPending} onClick={resetForm}>
+        <Button type="button" variant="outline" disabled={mutation.isPending} onClick={resetForm}>
           Reset
         </Button>
         <output className="flex items-center gap-2 text-sm text-text-muted">

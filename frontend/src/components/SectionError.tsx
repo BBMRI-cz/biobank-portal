@@ -15,7 +15,7 @@ export function SectionError({ title, message, retrying, onRetry }: SectionError
       <AlertTitle>{title}</AlertTitle>
       <AlertDescription className="flex flex-col items-start gap-3">
         <span>{message}</span>
-        <Button variant="outline" size="sm" disabled={retrying} onClick={onRetry}>
+        <Button type="button" variant="outline" size="sm" disabled={retrying} onClick={onRetry}>
           Try again
         </Button>
       </AlertDescription>
