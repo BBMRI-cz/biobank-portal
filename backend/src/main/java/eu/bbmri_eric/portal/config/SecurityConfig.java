@@ -15,7 +15,7 @@ public class SecurityConfig {
         auth ->
             auth.requestMatchers("/actuator/health", "/actuator/health/**")
                 .permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/config")
+                .requestMatchers(HttpMethod.GET, "/api/config", "/api/directory/status")
                 .permitAll()
                 .requestMatchers("/api/**", "/actuator/**")
                 .authenticated()

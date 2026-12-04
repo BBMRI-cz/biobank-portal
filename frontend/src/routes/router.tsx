@@ -1,18 +1,18 @@
 import { createBrowserRouter } from 'react-router'
 
 import { env } from '@/config'
-import { HomePage } from './HomePage'
+import { DashboardPage } from '@/dashboard/DashboardPage'
+import { AppShell } from '@/layout/AppShell'
 import { NotFoundPage } from './NotFoundPage'
-import { RootLayout } from './RootLayout'
 import { SettingsPage } from './SettingsPage'
 
 export const router = createBrowserRouter(
   [
     {
-      element: <RootLayout />,
+      element: <AppShell />,
       children: [
-        { index: true, element: <HomePage /> },
-        { path: 'settings', element: <SettingsPage apiBaseUrl={env.apiBaseUrl} /> },
+        { index: true, element: <DashboardPage apiBaseUrl={env.apiBaseUrl} /> },
+        { path: 'admin/settings', element: <SettingsPage apiBaseUrl={env.apiBaseUrl} /> },
         { path: '*', element: <NotFoundPage /> },
       ],
     },
