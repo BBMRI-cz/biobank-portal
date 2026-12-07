@@ -4,6 +4,7 @@ import {
   Header,
   HeaderContent,
   HeaderLeft,
+  HeaderRight,
   Muted,
   Separator,
   Sheet,
@@ -21,6 +22,7 @@ import { Link, Outlet } from 'react-router'
 
 import { useConfig } from '@/config/configContext'
 import { AppNav } from './AppNav'
+import { UserMenu } from './UserMenu'
 
 const version = `v${__APP_VERSION__}`
 
@@ -37,7 +39,7 @@ export function AppShell() {
         Skip to content
       </a>
       <Header>
-        <HeaderContent container={false}>
+        <HeaderContent container={false} className="w-full">
           <HeaderLeft className="min-w-0 gap-3">
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger asChild>
@@ -64,6 +66,9 @@ export function AppShell() {
             <Separator orientation="vertical" className="hidden h-6 md:block" />
             <span className="hidden truncate text-text-muted md:block">{biobank.name}</span>
           </HeaderLeft>
+          <HeaderRight>
+            <UserMenu />
+          </HeaderRight>
         </HeaderContent>
       </Header>
       <div className="flex">

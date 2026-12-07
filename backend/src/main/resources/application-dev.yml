@@ -5,14 +5,19 @@ spring:
     password: portal
   jpa:
     open-in-view: false
+  flyway:
+    locations: classpath:db/migration,classpath:db/dev/migration
 
 portal:
   biobank:
     name: Bank of Biological Material, Masaryk Memorial Cancer Institute
     directory-id: bbmri-eric:ID:CZ_MMCI
   oidc:
-    authority: https://login.bbmri-eric.eu
+    authority: http://localhost:4011
     client-id: biobank-portal-local
+    scope: openid profile email offline_access
+  auth:
+    admin-subjects: 1002@bbmri.eu
 
 logging:
   level:

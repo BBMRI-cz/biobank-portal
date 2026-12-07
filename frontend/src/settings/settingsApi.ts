@@ -49,8 +49,11 @@ const problemSchema = z.object({
 })
 
 async function toError(response: Response, action: string): Promise<SettingsError> {
-  if (response.status === 401 || response.status === 403) {
+  if (response.status === 401) {
     return new SettingsError(`You need to be signed in to ${action} the settings.`, response.status)
+  }
+  if (response.status === 403) {
+    return new SettingsError(`Only BBMRI.cz admins can ${action} the settings.`, response.status)
   }
   const problem = problemSchema.safeParse(await response.json().catch(() => null))
   if (response.status === 400 && problem.success) {

@@ -40,7 +40,7 @@ Informatics, Masaryk University, in collaboration with BBMRI.cz.
 ### Backend
 
 ```sh
-docker compose up -d                              # PostgreSQL for the dev profile (localhost:5433)
+docker compose up -d                              # PostgreSQL (localhost:5433) and a mock OIDC server (localhost:4011)
 cd backend
 mvn spring-boot:run -Dspring-boot.run.profiles=dev  # run against it, data is kept
 mvn verify                                        # build and run the tests
@@ -49,6 +49,8 @@ mvn fmt:format                                    # format Java code
 
 The `dev` profile (`backend/src/main/resources/application-dev.yml`) seeds an
 example biobank (`bbmri-eric:ID:CZ_MMCI`) into the database on first start.
+It signs in against the mock OIDC server from `oidc-server-config/`, with two
+test users: `biobanker` / `biobanker` and `admin` / `admin` (BBMRI.cz admin).
 In IntelliJ IDEA, run **Portal (dev)** from `.run/` to start the backend and
 the frontend together (start `docker compose up -d` first).
 
