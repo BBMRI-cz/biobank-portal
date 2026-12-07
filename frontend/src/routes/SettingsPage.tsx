@@ -23,6 +23,7 @@ import {
   Input,
   Label,
 } from '@e-infra/design-system'
+import { useAuth } from '@/auth/authContext'
 import { useConfig } from '@/config/configContext'
 import type { RuntimeConfig } from '@/config/runtimeConfig'
 import {
@@ -56,9 +57,10 @@ function validate(values: FormValues) {
 }
 
 export function SettingsPage({ apiBaseUrl }: { apiBaseUrl: string }) {
+  const { authFetch } = useAuth()
   const query = useQuery({
     queryKey: ['settings', apiBaseUrl],
-    queryFn: () => fetchSettings(apiBaseUrl),
+    queryFn: () => fetchSettings(apiBaseUrl, authFetch),
     retry: (count, error) => !(error instanceof SettingsError && error.status < 500) && count < 2,
   })
 
@@ -93,11 +95,12 @@ export function SettingsPage({ apiBaseUrl }: { apiBaseUrl: string }) {
 function SettingsForm({ apiBaseUrl, saved }: { apiBaseUrl: string; saved: Settings }) {
   const queryClient = useQueryClient()
   const { biobank } = useConfig()
+  const { authFetch } = useAuth()
   const [values, setValues] = useState(() => toFormValues(saved))
   const [errors, setErrors] = useState<FieldErrors>({})
 
   const mutation = useMutation({
-    mutationFn: (settings: Settings) => saveSettings(apiBaseUrl, settings),
+    mutationFn: (settings: Settings) => saveSettings(apiBaseUrl, settings, authFetch),
     onSuccess: async (updated) => {
       queryClient.setQueryData(['settings', apiBaseUrl], updated)
       setValues(toFormValues(updated))

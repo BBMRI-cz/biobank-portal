@@ -12,7 +12,7 @@ import {
 import type { UseQueryResult } from '@tanstack/react-query'
 import { Link } from 'react-router'
 
-import { isAdmin, useCurrentUser } from '@/auth/currentUser'
+import { isAdmin, useCurrentUser } from '@/auth/authContext'
 import { SectionError } from '@/components/SectionError'
 import { StatusLabel } from '@/components/StatusLabel'
 import { useConfig } from '@/config/configContext'
