@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -14,6 +15,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.authentication.AuthenticationManagerResolver;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -22,6 +25,8 @@ import org.springframework.web.bind.annotation.RestController;
 class SpaConfigTest {
 
   @Autowired MockMvc mvc;
+
+  @MockitoBean AuthenticationManagerResolver<HttpServletRequest> authenticationManagerResolver;
 
   @ParameterizedTest
   @ValueSource(strings = {"/index.html", "/biobanks", "/biobanks/42/samples"})
@@ -46,6 +51,6 @@ class SpaConfigTest {
   @ParameterizedTest
   @ValueSource(strings = {"/api", "/api/unknown"})
   void apiIsNotPublic(String path) throws Exception {
-    mvc.perform(get(path)).andExpect(status().isForbidden());
+    mvc.perform(get(path)).andExpect(status().isUnauthorized());
   }
 }

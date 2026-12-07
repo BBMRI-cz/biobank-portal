@@ -1,0 +1,40 @@
+[
+  {
+    "ClientId": "biobank-portal-local",
+    "Description": "Biobank Portal, local development",
+    "AllowedGrantTypes": [
+      "authorization_code",
+      "refresh_token",
+      "password"
+    ],
+    "RequirePkce": true,
+    "RequireClientSecret": false,
+    "AllowAccessTokensViaBrowser": true,
+    "AllowOfflineAccess": true,
+    "RedirectUris": [
+      "http://localhost:5173/logged-in",
+      "http://localhost:5173/silent-renew",
+      "http://localhost:8080/logged-in",
+      "http://localhost:8080/silent-renew"
+    ],
+    "PostLogoutRedirectUris": [
+      "http://localhost:5173/",
+      "http://localhost:8080/"
+    ],
+    "AllowedCorsOrigins": [
+      "http://localhost:5173",
+      "http://localhost:8080"
+    ],
+    "AllowedScopes": [
+      "openid",
+      "profile",
+      "email",
+      "offline_access",
+      "permissions",
+      "biobank_portal_api"
+    ],
+    "IdentityTokenLifetime": 3600,
+    "AccessTokenLifetime": 3600,
+    "ClientClaimsPrefix": ""
+  }
+]

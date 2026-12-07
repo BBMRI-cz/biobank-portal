@@ -4,14 +4,14 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import eu.bbmri_eric.portal.config.SecurityConfig;
+import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -19,6 +19,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.AuthenticationManagerResolver;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -51,25 +54,50 @@ class SettingControllerTest {
       }
       """;
 
+  private static final JwtRequestPostProcessor ADMIN =
+      jwt()
+          .authorities(
+              new SimpleGrantedAuthority("ROLE_BIOBANKER"),
+              new SimpleGrantedAuthority("ROLE_ADMIN"));
+  private static final JwtRequestPostProcessor BIOBANKER =
+      jwt().authorities(new SimpleGrantedAuthority("ROLE_BIOBANKER"));
+
   @Autowired MockMvc mvc;
+
+  @MockitoBean AuthenticationManagerResolver<HttpServletRequest> authenticationManagerResolver;
 
   @MockitoBean SettingService service;
 
   @Test
   void requiresLoginToRead() throws Exception {
-    mvc.perform(get("/api/settings")).andExpect(status().is4xxClientError());
+    mvc.perform(get("/api/settings")).andExpect(status().isUnauthorized());
 
     verifyNoInteractions(service);
   }
 
   @Test
   void requiresLoginToUpdate() throws Exception {
+    mvc.perform(put("/api/settings").contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
+        .andExpect(status().isUnauthorized());
+
+    verifyNoInteractions(service);
+  }
+
+  @Test
+  void rejectsBiobankersReading() throws Exception {
+    mvc.perform(get("/api/settings").with(BIOBANKER)).andExpect(status().isForbidden());
+
+    verifyNoInteractions(service);
+  }
+
+  @Test
+  void rejectsBiobankersUpdating() throws Exception {
     mvc.perform(
             put("/api/settings")
-                .with(csrf())
+                .with(BIOBANKER)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(VALID_BODY))
-        .andExpect(status().is4xxClientError());
+        .andExpect(status().isForbidden());
 
     verifyNoInteractions(service);
   }
@@ -78,7 +106,7 @@ class SettingControllerTest {
   void returnsSettings() throws Exception {
     when(service.get()).thenReturn(SETTINGS);
 
-    mvc.perform(get("/api/settings").with(user("biobanker")))
+    mvc.perform(get("/api/settings").with(ADMIN))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.biobankDirectoryId").value("bbmri-eric:ID:CZ_TEST"))
         .andExpect(jsonPath("$.directoryTimeoutSeconds").value(10));
@@ -90,8 +118,7 @@ class SettingControllerTest {
 
     mvc.perform(
             put("/api/settings")
-                .with(user("biobanker"))
-                .with(csrf())
+                .with(ADMIN)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(VALID_BODY))
         .andExpect(status().isOk())
@@ -104,8 +131,7 @@ class SettingControllerTest {
   void rejectsInvalidSettingsWithFieldErrors() throws Exception {
     mvc.perform(
             put("/api/settings")
-                .with(user("biobanker"))
-                .with(csrf())
+                .with(ADMIN)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     VALID_BODY
@@ -124,8 +150,7 @@ class SettingControllerTest {
   void rejectsUnparsableUrls(String url) throws Exception {
     mvc.perform(
             put("/api/settings")
-                .with(user("biobanker"))
-                .with(csrf())
+                .with(ADMIN)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(
                     VALID_BODY

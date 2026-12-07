@@ -10,10 +10,12 @@ import eu.bbmri_eric.portal.biobank.DirectoryStatus;
 import eu.bbmri_eric.portal.config.SecurityConfig;
 import eu.bbmri_eric.portal.setting.SettingService;
 import eu.bbmri_eric.portal.setting.Settings;
+import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.authentication.AuthenticationManagerResolver;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
@@ -23,6 +25,8 @@ import org.springframework.test.web.servlet.MockMvc;
 class ClientConfigControllerTest {
 
   @Autowired MockMvc mvc;
+
+  @MockitoBean AuthenticationManagerResolver<HttpServletRequest> authenticationManagerResolver;
 
   @MockitoBean SettingService settings;
   @MockitoBean BiobankDirectoryCheck directoryCheck;

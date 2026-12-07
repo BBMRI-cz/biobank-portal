@@ -6,11 +6,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import eu.bbmri_eric.portal.config.SecurityConfig;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.authentication.AuthenticationManagerResolver;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
@@ -20,6 +22,8 @@ import org.springframework.test.web.servlet.MockMvc;
 class DirectoryStatusControllerTest {
 
   @Autowired MockMvc mvc;
+
+  @MockitoBean AuthenticationManagerResolver<HttpServletRequest> authenticationManagerResolver;
 
   @MockitoBean BiobankDirectoryCheck directoryCheck;
 

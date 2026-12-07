@@ -1,0 +1,3 @@
+- Name: biobank-portal
+  Scopes:
+    - biobank_portal_api
