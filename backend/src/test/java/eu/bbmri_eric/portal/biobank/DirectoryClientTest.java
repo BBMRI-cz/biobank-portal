@@ -68,6 +68,14 @@ class DirectoryClientTest {
   }
 
   @Test
+  void derivesTheOntologiesEndpoint() {
+    assertThat(
+            DirectoryClient.ontologiesUri(
+                URI.create("https://directory.example.org/ERIC/directory/graphql")))
+        .isEqualTo(URI.create("https://directory.example.org/DirectoryOntologies/graphql"));
+  }
+
+  @Test
   void throwsOnServerError() {
     server.expect(requestTo(URL)).andRespond(withServerError());
 

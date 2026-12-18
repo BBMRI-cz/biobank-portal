@@ -30,7 +30,21 @@ public class DirectoryClient {
     this.builders = builders;
   }
 
+  public static URI ontologiesUri(URI directoryUrl) {
+    return directoryUrl.resolve("/DirectoryOntologies/graphql");
+  }
+
   public boolean biobankExists(URI url, Duration timeout, String directoryId) {
+    JsonNode data = query(url, timeout, BIOBANK_QUERY, Map.of("id", directoryId));
+    for (JsonNode biobank : data.path("Biobanks")) {
+      if (directoryId.equals(biobank.path("id").asString())) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  public JsonNode query(URI url, Duration timeout, String query, Map<String, ?> variables) {
     JsonNode response =
         builders
             .apply(timeout)
@@ -39,18 +53,13 @@ public class DirectoryClient {
             .uri(url)
             .contentType(MediaType.APPLICATION_JSON)
             .accept(MediaType.APPLICATION_JSON)
-            .body(Map.of("query", BIOBANK_QUERY, "variables", Map.of("id", directoryId)))
+            .body(Map.of("query", query, "variables", variables))
             .retrieve()
             .body(JsonNode.class);
     if (response == null || response.has("errors") || !response.has("data")) {
       throw new RestClientException("Unexpected response from the Directory: " + response);
     }
-    for (JsonNode biobank : response.path("data").path("Biobanks")) {
-      if (directoryId.equals(biobank.path("id").asString())) {
-        return true;
-      }
-    }
-    return false;
+    return response.get("data");
   }
 
   private static JdkClientHttpRequestFactory requestFactory(Duration timeout) {
