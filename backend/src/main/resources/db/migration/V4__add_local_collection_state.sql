@@ -1,0 +1,5 @@
+ALTER TABLE collection
+    ALTER COLUMN directory_data DROP NOT NULL,
+    ALTER COLUMN imported_at DROP NOT NULL,
+    ADD COLUMN created_locally   BOOLEAN NOT NULL DEFAULT FALSE,
+    ADD COLUMN withdrawn_locally BOOLEAN NOT NULL DEFAULT FALSE;

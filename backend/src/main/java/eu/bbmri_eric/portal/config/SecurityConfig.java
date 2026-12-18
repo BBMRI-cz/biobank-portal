@@ -33,6 +33,8 @@ public class SecurityConfig {
                     .permitAll()
                     .requestMatchers("/api/settings", "/api/settings/**")
                     .hasRole("ADMIN")
+                    .requestMatchers("/api/collections", "/api/collections/**")
+                    .hasRole("BIOBANKER")
                     .requestMatchers("/api/**", "/actuator/**")
                     .authenticated()
                     .anyRequest()

@@ -11,7 +11,8 @@ import org.springframework.context.annotation.Import;
       "portal.biobank.directory-id=bbmri-eric:ID:CZ_TEST",
       "portal.oidc.authority=https://login.example.org",
       "portal.oidc.client-id=biobank-portal",
-      "portal.directory.verify-biobank=false"
+      "portal.directory.verify-biobank=false",
+      "portal.collections.import-on-startup=false"
     })
 class BiobankPortalApplicationIT {
 

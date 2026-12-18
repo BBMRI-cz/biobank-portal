@@ -18,6 +18,8 @@ portal:
     scope: openid profile email offline_access
   auth:
     admin-subjects: 1002@bbmri.eu
+  collections:
+    fhir-export-path: target/fhir-module/default_sample_collection.json
 
 logging:
   level:
