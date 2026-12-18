@@ -157,6 +157,104 @@ Public endpoint with the result of the last Directory check and when it ran
 { "status": "FOUND", "checkedAt": "2026-03-14T08:15:00Z" }
 ```
 
+## Collections
+
+The portal keeps the biobank's collections in its database (tables
+`collection` and `collection_change`). The BBMRI-ERIC Directory stays the
+source: the backend imports the collections of `biobankDirectoryId` at
+startup, every `PORTAL_COLLECTIONS_IMPORT_INTERVAL`, after every save on the
+Settings page, and when someone clicks **Import from Directory**. The imported
+record is the *published* version; changes made on the **Collections** page are
+the *staging* version. Biobankers can edit, create and withdraw collections in
+staging. Nothing is written back to the Directory.
+
+| Property (environment variable)                                          | Default | Meaning                                                    |
+|--------------------------------------------------------------------------|---------|------------------------------------------------------------|
+| `portal.collections.import-on-startup` (`PORTAL_COLLECTIONS_IMPORT_ON_STARTUP`) | `true`  | Import when the backend starts.                            |
+| `portal.collections.import-interval` (`PORTAL_COLLECTIONS_IMPORT_INTERVAL`)     | `1h`    | Time between scheduled imports.                            |
+| `portal.collections.fhir-export-path` (`PORTAL_COLLECTIONS_FHIR_EXPORT_PATH`)   | none    | File the collections are exported to for the fhir-module. No export when unset. |
+
+### Status of a collection
+
+| Status     | Shown as                 | When                                                                 |
+|------------|--------------------------|----------------------------------------------------------------------|
+| `NEW`      | Not published yet        | Created in the portal; not in the Directory.                         |
+| `SYNCED`   | Same as published        | No staging changes.                                                  |
+| `EDITED`   | Staging changes          | Edited in the portal; the staging values are used.                   |
+| `CONFLICT` | Published record changed | Edited in the portal, and the Directory record changed afterwards. The staging values are still used until someone saves (keeps them) or discards the changes. |
+| `REMOVED`  | Not in Directory         | The last import did not return the collection. Not exported.        |
+
+A collection created in the portal gets the ID
+`<biobankDirectoryId>:collection:<suffix>`. When an import later finds a
+Directory collection with that ID, the Directory record becomes its published
+version and the portal values stay as staging changes.
+
+Withdrawing a collection in the portal only excludes it from the export; the
+published record is not changed, and the collection can be restored. A
+collection withdrawn in the Directory can only be restored there.
+
+An import never overwrites an edit. When the Directory catches up with an
+edit (same values), the edit is dropped and the collection is `SYNCED` again.
+Every creation, edit, discard, withdrawal and restore is logged in `collection_change` with the user's `sub`,
+name, time and the changed fields; the history is shown on the collection page.
+
+### Validation
+
+Required: name, description, country, contact person, at least one collection
+type, at least one data category and the order of magnitude (Directory Data
+Manager Manual rev. 3.6.12). Codes must be in the Directory's code lists
+(schema `DirectoryOntologies`, cached for an hour). The contact must be a person
+linked to the biobank or one of its collections in the Directory. The number of
+samples must match the order of magnitude, the lowest age must not exceed the
+highest age, and an age needs an age unit. The ID suffix of a new collection
+may contain letters, digits, `.`, `_` and `-` (up to 64) and must not be in
+use. The `id`, `biobank` and parent collection cannot be changed.
+
+### Export for the fhir-module
+
+After every import and every change the backend writes the collections to
+`fhir-export-path`, in the format of the fhir-module's
+`SAMPLE_COLLECTIONS_PATH` file (`default_sample_collection.json`). Point the
+fhir-module at the same file, e.g. through a shared volume. The file is written
+to a temporary file and renamed, so the fhir-module never reads half a file; it
+re-reads the file on every sync. Collections created in the portal are
+included; collections withdrawn in the Directory or in the portal and
+collections no longer in the Directory are left out.
+
+| fhir-module field                  | From                                                                 |
+|------------------------------------|----------------------------------------------------------------------|
+| `identifier`, `managing_biobank_id` | Collection ID, biobank ID                                           |
+| `name`, `alias`, `url`, `description`, `country` | Name, acronym, website, description, country code     |
+| `contact_name`, `contact_surname`, `contact_email` | Contact person                                      |
+| `material_types`                   | Material types mapped to MIABIS (e.g. `SERUM` → `Serum`, `WHOLE_BLOOD` → `Blood`, `TISSUE_PARAFFIN_EMBEDDED` → `TissueFFPE`); unmapped or none → `Other` |
+| `collection_design`                | Collection types that have a MIABIS design (e.g. `CASE_CONTROL` → `CaseControl`) |
+| `dataset_type`                     | First data category with a MIABIS dataset type (clinical first)      |
+| `sample_source`                    | `Human`, unless the collection type is `NON_HUMAN`                   |
+
+The type-to-collection map (`TYPE_TO_COLLECTION_MAP_PATH`) and the biobank file
+(`BIOBANK_PATH`) of the fhir-module are not generated yet.
+
+### API
+
+All endpoints require the `BIOBANKER` role and only see the collections of
+`biobankDirectoryId`; other IDs answer `404`.
+
+- `GET /api/collections`: biobank ID, list and the result of the last import.
+- `POST /api/collections`: create a collection. The body carries `idSuffix`
+  and the same fields as `PUT`; answers `201`, or `400` with `errors`.
+- `POST /api/collections/import`: import now.
+- `GET /api/collections/code-lists`: code lists and contacts for the form. `503` when the Directory is unreachable.
+- `GET /api/collections/{id}`: Directory values, portal values, status, version and history.
+- `PUT /api/collections/{id}`: save the portal values. The body carries the
+  `version` from the last `GET`; a different version answers `409`. Invalid
+  fields answer `400` with `errors` per field, as for the settings. Saving the
+  Directory values clears the edit.
+- `DELETE /api/collections/{id}/edit?version=…`: discard the portal values.
+  Not possible for collections created in the portal (`409`).
+- `POST /api/collections/{id}/withdraw?version=…` and
+  `POST /api/collections/{id}/restore?version=…`: withdraw or restore in the
+  portal. `409` when the version is stale or the action does not apply.
+
 ## Local development
 
 Start PostgreSQL with `docker compose up -d` and run the backend with the
