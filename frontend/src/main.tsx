@@ -6,9 +6,9 @@ import '@fontsource-variable/atkinson-hyperlegible-mono'
 import '@fontsource-variable/atkinson-hyperlegible-next'
 import '@fontsource-variable/montserrat'
 import '@fontsource-variable/source-sans-3'
-import './index.css'
-import { AppProvider } from './AppProvider'
-import { router } from './routes/router'
+import './app/globals.css'
+import { AppProvider } from '@/app/providers'
+import { router } from '@/app/router'
 
 const root = document.getElementById('root')
 if (!root) {
